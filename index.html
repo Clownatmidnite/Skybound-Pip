@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,14 +8,16 @@
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="theme-color" content="#070b16"/>
 <title>Skybound Pip</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c2340'/%3E%3Cpolygon points='14,24 20,8 28,22' fill='%23ea580c'/%3E%3Cpolygon points='50,24 44,8 36,22' fill='%23ea580c'/%3E%3Ccircle cx='32' cy='35' r='17' fill='%23fb923c'/%3E%3Cpolygon points='20,38 32,52 44,38' fill='%23fff7ed'/%3E%3Ccircle cx='25' cy='33' r='3' fill='%230f172a'/%3E%3Ccircle cx='39' cy='33' r='3' fill='%230f172a'/%3E%3Ccircle cx='32' cy='43' r='3.5' fill='%231c1917'/%3E%3C/svg%3E"/>
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c2340'/%3E%3Cpolygon points='14,24 20,8 28,22' fill='%23ea580c'/%3E%3Cpolygon points='50,24 44,8 36,22' fill='%23ea580c'/%3E%3Ccircle cx='32' cy='35' r='17' fill='%23fb923c'/%3E%3Cpolygon points='20,38 32,52 44,38' fill='%23fff7ed'/%3E%3Ccircle cx='25' cy='33' r='3' fill='%230f172a'/%3E%3Ccircle cx='39' cy='33' r='3' fill='%230f172a'/%3E%3Ccircle cx='32' cy='43' r='3.5' fill='%231c1917'/%3E%3C/svg%3E"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" type="image/png" href="icon-192.png"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
 <style>
 :root{--bg:rgba(15,23,42,.44);--act:rgba(56,189,248,.58);--bd:rgba(255,255,255,.44)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#070b16;font-family:'Segoe UI',system-ui,sans-serif;color:#fff}
 #game-container{position:relative;width:100%;height:100%;overflow:hidden}
 canvas{display:block;width:100%;height:100%}
+.hidden{display:none!important}
 #hud{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;font-weight:800;font-size:clamp(11px,2.1vw,15px);z-index:10}
 .hud-group{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 .hud-pill{background:rgba(15,23,42,.62);padding:4px 10px;border-radius:999px;border:2px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);display:flex;align-items:center;gap:4px;text-shadow:0 2px 4px rgba(0,0,0,.65)}
@@ -30,7 +31,6 @@ canvas{display:block;width:100%;height:100%}
 .btn-jump{width:clamp(64px,14.5vw,84px);height:clamp(64px,14.5vw,84px);border-radius:50%;background:rgba(16,185,129,.34);border-color:rgba(110,231,183,.7)}
 .btn-action{border-radius:50%;background:rgba(245,158,11,.34);border-color:rgba(253,224,71,.7)}
 .modal{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(15,23,42,.88),rgba(6,9,20,.97));backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:max(18px,env(safe-area-inset-top)) 16px 24px;z-index:30;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-.modal.hidden{display:none}
 .app-title{margin:4px 0;font-size:clamp(24px,5vw,42px);background:linear-gradient(90deg,#fb923c,#fde047,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900}
 .app-sub{margin:2px 0 10px;font-size:clamp(12px,2vw,14px);color:#cbd5e1;max-width:600px}
 .stats-bar{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;font-size:13px;font-weight:700;color:#fde047}
@@ -94,6 +94,7 @@ canvas{display:block;width:100%;height:100%}
       <button class="sec-btn" id="sfx-toggle">🔊 SFX: ON</button>
       <button class="sec-btn" id="bgm-toggle">🎵 Music: ON</button>
       <button class="sec-btn" id="vib-toggle">📳 Haptics: ON</button>
+      <button class="sec-btn" id="icon-dl-btn">🖼️ Save Icons</button>
     </div>
   </div>
 
@@ -116,8 +117,7 @@ canvas{display:block;width:100%;height:100%}
 <script>
 (()=>{
 'use strict';
-const mf={name:'Skybound Pip',short_name:'Skybound Pip',start_url:'.',display:'fullscreen',orientation:'any',background_color:'#070b16',theme_color:'#070b16'};
-const ml=document.createElement('link');ml.rel='manifest';ml.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(mf));document.head.appendChild(ml);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
 const SAVE_KEY='skybound_pip_v2';
 let save={unlocked:1,highScore:0,gemsBank:0,best:Array(10).fill(0),upg:{heart:0,flight:0,dash:0,magnet:0},skin:'red',skins:['red'],sfxOn:true,bgmOn:true,vibOn:true};
@@ -178,9 +178,6 @@ function buildZoneMap(w,h,fn){
   return g.map(r=>r.join(''));
 }
 
-// Tile Additions:
-// 'm' = Bouncy Mushroom Cap, 'v' = Swinging Vine Anchor, '>'/'<' = Conveyor Right/Left
-// 'g' = Gravity Flip Pad, 'j' = Jellyfish (underwater)
 const ZONES=[
   {name:'1: Emerald Skyruins',sub:'Branching Temple',spawn:{x:64,y:352},skyTop:'#0c2340',skyMid:'#1e5b78',skyBot:'#7dd3fc',sun:'#fef08a',mtn1:'#153e5c',mtn2:'#1b5169',stone:'#334155',stoneD:'#1e293b',turf:'#10b981',turfL:'#6ee7b7',crys:'#38bdf8',
    platforms:[{tx:92,ty:12,w:3,dx:3.5,dy:0,speed:1.5},{tx:105,ty:11,w:3,dx:3.5,dy:0,speed:1.6}],
@@ -226,10 +223,8 @@ const ZONES=[
    platforms:[{tx:120,ty:11,w:3,dx:0,dy:3,speed:1.6}],
    map:buildZoneMap(190,16,({put,fillRect,ground,plat,gems})=>{
      ground(0,18,14);put(10,13,'B');plat(14,17,12,'m');gems(14,17,9);
-     // Swinging Vine Chasm 1!
      put(22,4,'v');put(31,4,'v');put(40,4,'v');gems(21,41,8,3);
      ground(46,72,14);plat(50,54,11);put(52,11,'W');plat(57,61,13,'m');put(64,13,'R');put(69,13,'M');
-     // Bouncy Mushroom Treeline!
      plat(75,79,13,'m');plat(83,87,10,'m');put(85,6,'D');plat(91,95,8,'m');gems(91,95,5);
      put(101,3,'v');put(110,3,'v');put(106,8,'Z');
      ground(126,144,13);put(130,12,'H');plat(134,138,10);put(136,10,'F');put(141,12,'M');
@@ -265,15 +260,14 @@ const ZONES=[
   {name:'9: Gravity Rift Observatory',sub:'Upside-Down Ceilings!',spawn:{x:48,y:352},skyTop:'#020617',skyMid:'#1e1b4b',skyBot:'#4c1d95',sun:'#c084fc',mtn1:'#0f172a',mtn2:'#1e1b4b',stone:'#312e81',stoneD:'#1e1b4b',turf:'#8b5cf6',turfL:'#ddd6fe',crys:'#e879f9',
    platforms:[{tx:126,ty:9,w:3,dx:3.5,dy:0,speed:1.8}],
    map:buildZoneMap(190,16,({put,fillRect,ground,plat,gems})=>{
-     // Ceiling track exists across zone for inverted gravity!
      fillRect(0,0,189,1,'#');
-     ground(0,32,14);put(12,13,'B');put(22,13,'g'); // FLIP UP TO CEILING!
-     gems(28,54,4,3);put(36,3,'O');put(48,3,'H');put(56,2,'g'); // FLIP BACK DOWN!
+     ground(0,32,14);put(12,13,'B');put(22,13,'g');
+     gems(28,54,4,3);put(36,3,'O');put(48,3,'H');put(56,2,'g');
      ground(52,78,14);plat(62,66,11);put(64,11,'W');put(72,13,'M');
-     put(76,13,'g'); // FLIP UP!
-     fillRect(84,2,84,6,'L');put(92,3,'D');put(100,2,'g'); // FLIP DOWN!
+     put(76,13,'g');
+     fillRect(84,2,84,6,'L');put(92,3,'D');put(100,2,'g');
      ground(96,122,14);plat(104,108,11);put(106,11,'T');fillRect(114,10,115,13,'K');put(120,13,'M');
-     put(121,13,'g'); // Ride flipped or flip!
+     put(121,13,'g');
      plat(134,144,2);put(139,3,'Z');put(143,2,'g');
      ground(142,162,14);plat(148,152,11);put(150,11,'F');
      put(158,6,'Z');fillRect(164,1,164,10,'L');put(170,5,'D');
@@ -310,10 +304,8 @@ const state={
   running:false,paused:false,mode:'zone',arcadeOnly:false,
   zoneIdx:0,hearts:3,gems:0,score:0,cameraX:0,cameraY:128,levelW:0,levelH:512,checkpoint:{x:64,y:320},
   tiles:[],platforms:[],podBumps:[],crumbles:new Map(),checkpoints:[],turrets:[],lasers:[],enemyShots:[],items:[],enemies:[],bolts:[],shockwaves:[],particles:[],popups:[],portal:null,winTimer:0,time:0,lavaActive:false,lavaY:9999,
-  // Mini-game state
   mgType:'subway',mgTimer:0,mgEndTimer:0,mgSpawnTimer:0,mgEarnedGems:0,mgHits:0,mgHeartAwarded:false,mgObjs:[],preCore:CORE.AGILE,nextZone:1,
   mgLane:1,mgLaneX:0,mgSlide:0,mgPin:{x:200,y:180,vx:0,vy:0,lf:0,rf:0,targets:[],launched:false,combo:0},
-  // Boss state
   boss:null,bossIdx:0
 };
 
@@ -374,9 +366,6 @@ function loadZone(idx,atCp=false){
   updateHUD();
 }
 
-// ==========================================
-// 3 BOSS FIGHTS (Zones 5, 8, 10)
-// ==========================================
 const BOSSES=[
   {name:'IGNIS-REX: Molten Colossus',hp:6,col:'#f97316',bg1:'#1c0505',bg2:'#7c2d12',coreReward:CORE.TITAN},
   {name:'LEVIATHAN VOLT-RAY',hp:7,col:'#2dd4bf',bg1:'#042f2e',bg2:'#0f766e',coreReward:CORE.VOLT},
@@ -397,9 +386,7 @@ function updateBoss(dt){
   if(player.dead){player.vy+=900*dt;player.y+=player.vy*dt;player.deathTimer-=dt;if(player.deathTimer<=0){if(state.hearts<=0)openMenu('OUT OF HEARTS!',`Defeated by ${b.name}`);else startBoss(state.bossIdx,state.arcadeOnly)}return}
   if(b.inv>0)b.inv-=dt;if(player.invulnTimer>0)player.invulnTimer-=dt;if(player.novaTimer>0)player.novaTimer-=dt;if(player.dashCooldown>0)player.dashCooldown-=dt;if(player.boltCooldown>0)player.boltCooldown-=dt;
   player.squashX+=(1-player.squashX)*Math.min(1,dt*14);player.squashY+=(1-player.squashY)*Math.min(1,dt*14);
-  // Spawn helpful Core Pod periodically
   b.podTimer-=dt;if(b.podTimer<=0&&state.items.length<2){b.podTimer=8.5;const types=['titan','volt','wings'];state.items.push({type:types[Math.floor(Math.random()*3)],x:80+Math.random()*(viewW-160),y:viewH-150,baseY:viewH-150,w:24,h:24,spawnAge:0})}
-  // Player controls in Boss Arena
   const dshCd=Math.max(.22,.42-save.upg.dash*.09);
   if(player.core===CORE.TITAN&&!player.onGround&&!player.slamming&&(input.actionPressed||input.downPressed)){player.slamming=true;player.vx=0;player.vy=680;sfx.dash()}
   else if(input.actionPressed){
@@ -419,31 +406,25 @@ function updateBoss(dt){
   if(player.y>=viewH-36-player.h){player.y=viewH-36-player.h;player.vy=0;player.onGround=true;player.flightFuel=1;if(player.slamming)bossSlamShock()}
   if(player.y<12){player.y=12;player.vy=0}
 
-  // Boss AI
   const enraged=b.hp<=Math.ceil(b.maxHp/2);b.timer-=dt*(enraged?1.45:1);b.phase+=dt;
   if(state.bossIdx===0){
-    // Ignis-Rex
     b.vy+=950*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
     if(b.x<20||b.x+b.w>viewW-20)b.vx*=-1;
     if(b.y>=viewH-36-b.h){b.y=viewH-36-b.h;b.vy=0}
     if(b.timer<=0){b.timer=2.4;b.vy=-420;b.vx=(player.x<b.x?-1:1)*(enraged?160:110);state.enemyShots.push({x:b.x+20,y:b.y+10,w:12,h:12,vx:-180,vy:-120},{x:b.x+20,y:b.y+10,w:12,h:12,vx:180,vy:-120})}
   }else if(state.bossIdx===1){
-    // Leviathan Volt-Ray
     b.x+=b.vx*(enraged?1.35:1)*dt;b.y=110+Math.sin(b.phase*2.4)*75;
     if(b.x<24||b.x+b.w>viewW-24)b.vx*=-1;
     if(b.timer<=0){b.timer=2.1;const ang=Math.atan2(player.y-b.y,player.x-b.x);state.enemyShots.push({x:b.x+25,y:b.y+25,w:12,h:12,vx:Math.cos(ang)*190,vy:Math.sin(ang)*190})}
   }else{
-    // Astro-Vex
     b.x=viewW/2-b.w/2+Math.cos(b.phase*1.6)*(viewW*.33);b.y=90+Math.sin(b.phase*2.5)*50;
     if(b.timer<=0){b.timer=1.8;[-1,0,1].forEach(k=>state.enemyShots.push({x:b.x+24,y:b.y+30,w:11,h:11,vx:k*110,vy:175}))}
   }
 
-  // Boss vs Player & Bolts
   if(aabb(player,b)){
     const stomp=player.vy>0&&py+player.h<=b.y+b.h*.5;
-    if((stomp||player.slamming||player.dashTimer>0||player.novaTimer>0)&&b.inv<=0){
-      hitBoss(1);player.vy=-360;player.slamming=false;
-    }else if(b.inv<=0)damagePlayer();
+    if((stomp||player.slamming||player.dashTimer>0||player.novaTimer>0)&&b.inv<=0){hitBoss(1);player.vy=-360;player.slamming=false}
+    else if(b.inv<=0)damagePlayer();
   }
   for(let i=state.bolts.length-1;i>=0;i--){
     const bl=state.bolts[i];bl.vy+=900*dt;bl.x+=bl.vx*dt;bl.y+=bl.vy*dt;
@@ -469,8 +450,7 @@ function renderBoss(){
   [{x:viewW*.12,y:viewH-140,w:105},{x:viewW*.72,y:viewH-140,w:105}].forEach(ap=>{ctx.fillStyle='#334155';roundRect(ap.x,ap.y,ap.w,12,5);ctx.fill();ctx.fillStyle=bd.col;roundRect(ap.x+2,ap.y,ap.w-4,4,2);ctx.fill()});
   for(const it of state.items)drawItem(it);
   if(b&&b.hp>0&&(b.inv<=0||Math.floor(state.time*18)%2===0)){
-    ctx.fillStyle=bd.col;roundRect(b.x,b.y,b.w,b.h,14);ctx.fill();
-    ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle=bd.col;roundRect(b.x,b.y,b.w,b.h,14);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
     ctx.fillStyle='#0f172a';ctx.fillRect(b.x+12,b.y+18,10,10);ctx.fillRect(b.x+b.w-22,b.y+18,10,10);
     ctx.fillStyle='#fde047';ctx.fillRect(b.x+15,b.y+21,4,4);ctx.fillRect(b.x+b.w-19,b.y+21,4,4);
   }
@@ -479,13 +459,9 @@ function renderBoss(){
   for(const sw of state.shockwaves){ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(sw.x+8,sw.y+12,12,Math.PI,0);ctx.fill()}
   if(!player.dead&&(player.invulnTimer<=0||Math.floor(state.time*16)%2===0))drawFox();
   for(const p of state.particles){ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size/2,0,Math.PI*2);ctx.fill()}
-  // Boss HP Bar
   if(b){ctx.fillStyle='rgba(15,23,42,.8)';roundRect(viewW/2-130,44,260,26,12);ctx.fill();ctx.fillStyle=bd.col;roundRect(viewW/2-124,58,Math.max(0,248*(b.hp/b.maxHp)),7,4);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 10px sans-serif';ctx.textAlign='center';ctx.fillText(b.name,viewW/2,55)}
 }
 
-// ==========================================
-// 4 MINI-GAME GENRES
-// ==========================================
 function startMiniGame(mgType,nextZoneIdx=0,arcade=false){
   state.mode='minigame';state.arcadeOnly=arcade;state.preCore=player.core;state.nextZone=nextZoneIdx;state.mgType=mgType;
   state.mgTimer=mgType==='pinball'?24:16;state.mgEndTimer=0;state.mgSpawnTimer=.25;state.mgEarnedGems=0;state.mgHits=0;state.mgHeartAwarded=false;state.mgObjs=[];state.bolts=[];state.particles=[];state.popups=[];
@@ -538,21 +514,16 @@ function updateMiniGame(dt){
       if(input.jumpPressed||input.actionPressed){pb.launched=true;pb.vy=-560;pb.vx=-90-Math.random()*80;sfx.jump()}
     }else{
       pb.vy+=460*dt;pb.x+=pb.vx*dt;pb.y+=pb.vy*dt;
-      // Walls
       if(pb.x<px-120){pb.x=px-120;pb.vx=Math.abs(pb.vx)*.9}
       if(pb.x>px+120){pb.x=px+120;pb.vx=-Math.abs(pb.vx)*.9}
       if(pb.y<48){pb.y=48;pb.vy=Math.abs(pb.vy)*.9}
-      // 3 Bumpers
       [{x:px-42,y:150,r:18},{x:px+42,y:150,r:18},{x:px,y:205,r:18}].forEach(bp=>{
         const dx=pb.x-bp.x,dy=pb.y-bp.y,d=Math.hypot(dx,dy);
         if(d<bp.r+9){pb.x=bp.x+(dx/d)*(bp.r+10);pb.y=bp.y+(dy/d)*(bp.r+10);pb.vx=(dx/d)*340;pb.vy=(dy/d)*340;sfx.bumper();state.mgEarnedGems++;state.mgHits++;addGem(bp.x,bp.y,1);spawnParticles(bp.x,bp.y,'#fde047',6,110)}
       });
-      // Targets
       pb.targets.forEach(t=>{if(!t.hit&&Math.hypot(pb.x-t.x,pb.y-t.y)<20){t.hit=true;sfx.unlock();state.mgEarnedGems+=2;addGem(t.x,t.y,2);if(pb.targets.every(q=>q.hit)){pb.targets.forEach(q=>q.hit=false);state.mgHits+=3;addScore(500,px,100,'ALL TARGETS!')}}});
-      // Flippers at bottom
       const flHit=(fx,dir,act)=>{if(pb.y>viewH-70&&pb.y<viewH-36&&Math.abs(pb.x-fx)<56&&pb.vy>0){pb.y=viewH-70;pb.vy=act>0?-490:-210;pb.vx+=(pb.x-fx)*5+(act>0?dir*80:0);sfx.bumper()}};
       flHit(px-48,1,pb.lf);flHit(px+48,-1,pb.rf);
-      // Drain -> relaunch cleanly!
       if(pb.y>viewH+15){pb.x=px+85;pb.y=viewH-65;pb.vx=0;pb.vy=0;pb.launched=false}
     }
   }else if(state.mgType==='gemcatch'){
@@ -595,11 +566,9 @@ function renderMiniGame(){
     ctx.fillStyle='#1e1b4b';roundRect(px-130,36,260,viewH-42,20);ctx.fill();ctx.strokeStyle='#38bdf8';ctx.lineWidth=3;ctx.stroke();
     [{x:px-42,y:150,r:18},{x:px+42,y:150,r:18},{x:px,y:205,r:18}].forEach(bp=>{ctx.fillStyle='#f43f5e';ctx.beginPath();ctx.arc(bp.x,bp.y,bp.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fde047';ctx.lineWidth=3;ctx.stroke()});
     pb.targets.forEach(t=>{ctx.fillStyle=t.hit?'#34d399':'#fbbf24';ctx.beginPath();ctx.arc(t.x,t.y,9,0,Math.PI*2);ctx.fill()});
-    // Flippers
     ctx.strokeStyle='#38bdf8';ctx.lineWidth=10;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(px-85,viewH-62);ctx.lineTo(px-35,viewH-48-pb.lf*26);ctx.stroke();
     ctx.beginPath();ctx.moveTo(px+85,viewH-62);ctx.lineTo(px+35,viewH-48-pb.rf*26);ctx.stroke();
-    // Fox Ball
     ctx.fillStyle='#fb923c';ctx.beginPath();ctx.arc(pb.x,pb.y,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff7ed';ctx.beginPath();ctx.arc(pb.x+2,pb.y-2,4,0,Math.PI*2);ctx.fill();
   }else if(state.mgType==='gemcatch'){
     ctx.fillStyle='#1e293b';ctx.fillRect(0,viewH-36,viewW,36);
@@ -620,9 +589,6 @@ function renderMiniGame(){
   if(state.mgEndTimer>0){ctx.fillStyle='rgba(15,23,42,.88)';roundRect(viewW/2-145,viewH/2-34,290,68,14);ctx.fill();ctx.fillStyle='#34d399';ctx.font='900 18px sans-serif';ctx.fillText('BONUS COMPLETE!',viewW/2,viewH/2-6);ctx.fillStyle='#fde047';ctx.font='700 13px sans-serif';ctx.fillText(`+${state.mgEarnedGems} Gems${state.mgHeartAwarded?' & +1 HEART!':''}`,viewW/2,viewH/2+18)}
 }
 
-// ==========================================
-// ZONE PHYSICS (Includes Vines, Shrooms, Conveyors, Underwater, Gravity Flip!)
-// ==========================================
 function isSolid(c){return ['#','=','I','-','>','<','m','Y','K','E','Q','?','F','T','V','W','N','U'].includes(c)}
 function getTile(tx,ty){if(ty<0||ty>=state.tiles.length)return '.';if(tx<0||tx>=state.tiles[0].length)return '#';return state.tiles[ty][tx]}
 function setTile(tx,ty,c){if(ty>=0&&ty<state.tiles.length&&tx>=0&&tx<state.tiles[0].length)state.tiles[ty][tx]=c}
@@ -675,7 +641,6 @@ function update(dt){
   if(player.dashCooldown>0)player.dashCooldown-=dt;if(player.boltCooldown>0)player.boltCooldown-=dt;if(player.wallLock>0)player.wallLock-=dt;if(player.flapSoundTimer>0)player.flapSoundTimer-=dt;
   player.squashX+=(1-player.squashX)*Math.min(1,dt*14);player.squashY+=(1-player.squashY)*Math.min(1,dt*14);
 
-  // Vine swinging mode!
   if(player.vine){
     const v=player.vine;if(input.left)v.angV-=4*dt;if(input.right)v.angV+=4*dt;
     player.x=v.x-player.w/2;player.y=v.y-4;player.vx=Math.cos(v.ang)*v.angV*v.len;player.vy=0;
@@ -737,7 +702,6 @@ function update(dt){
   if(player.gd>0&&player.y<10){player.y=10;if(player.vy<0)player.vy=0}
   resolveTileY(player,true,player.gd);
 
-  // Tile triggers: Switches ('C'/'J'), Gravity Flip ('g'), Crumbles ('-'), Bouncy Shrooms ('m')
   const pL=Math.floor(player.x/TILE),pR=Math.floor((player.x+player.w)/TILE),pT=Math.floor(player.y/TILE),pB=Math.floor((player.y+player.h)/TILE);
   for(let ty=pT;ty<=pB;ty++)for(let tx=pL;tx<=pR;tx++){
     const ch=getTile(tx,ty);
@@ -798,12 +762,7 @@ function updateEnemies(dt){
   for(let i=state.enemies.length-1;i>=0;i--){
     const e=state.enemies[i];
     if(e.dead){e.vy+=900*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.y>state.levelH+60)state.enemies.splice(i,1);continue}
-    if(e.type==='vine'){
-      e.angV+=(-Math.sin(e.ang)*9.5-e.angV*.35)*dt;e.ang+=e.angV*dt;
-      e.x=e.ax+Math.sin(e.ang)*e.len-10;e.y=e.ay+Math.cos(e.ang)*e.len-10;
-      if(!player.vine&&player.vineCd<=0&&aabb(player,e)){player.vine=e;e.angV+=player.vx*.012;sfx.jump()}
-      continue;
-    }
+    if(e.type==='vine'){e.angV+=(-Math.sin(e.ang)*9.5-e.angV*.35)*dt;e.ang+=e.angV*dt;e.x=e.ax+Math.sin(e.ang)*e.len-10;e.y=e.ay+Math.cos(e.ang)*e.len-10;if(!player.vine&&player.vineCd<=0&&aabb(player,e)){player.vine=e;e.angV+=player.vx*.012;sfx.jump()}continue}
     if(e.type==='icicle'){
       if(e.icState==='hang'){if(Math.abs(player.x+player.w/2-(e.x+e.w/2))<70&&player.y>e.y&&player.y-e.y<280){e.icState='shake';e.timer=.35}}
       else if(e.icState==='shake'){e.timer-=dt;if(e.timer<=0){e.icState='fall';e.vy=80}}
@@ -962,9 +921,20 @@ function drawFox(){
   ctx.restore();
 }
 
-// ==========================================
-// UI SHELL: WORLD MAP, ARCADE, SHOP, PAUSE
-// ==========================================
+function downloadIcons(){
+  [192,512].forEach(sz=>{
+    const c=document.createElement('canvas');c.width=sz;c.height=sz;const x=c.getContext('2d'),s=sz/64;
+    x.scale(s,s);x.fillStyle='#0c2340';x.fillRect(0,0,64,64);
+    x.fillStyle='#ea580c';x.beginPath();x.moveTo(14,24);x.lineTo(20,8);x.lineTo(28,22);x.fill();
+    x.beginPath();x.moveTo(50,24);x.lineTo(44,8);x.lineTo(36,22);x.fill();
+    x.fillStyle='#fb923c';x.beginPath();x.arc(32,35,17,0,Math.PI*2);x.fill();
+    x.fillStyle='#fff7ed';x.beginPath();x.moveTo(20,38);x.lineTo(32,52);x.lineTo(44,38);x.fill();
+    x.fillStyle='#0f172a';x.beginPath();x.arc(25,33,3,0,Math.PI*2);x.arc(39,33,3,0,Math.PI*2);x.fill();
+    x.fillStyle='#1c1917';x.beginPath();x.arc(32,43,3.5,0,Math.PI*2);x.fill();
+    c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`icon-${sz}.png`;a.click()},'image/png');
+  });
+}
+
 const hGems=document.getElementById('hud-gems'),hHearts=document.getElementById('hud-hearts'),hCore=document.getElementById('hud-core'),hScore=document.getElementById('hud-score'),hLevel=document.getElementById('hud-level'),actLbl=document.getElementById('act-label'),jmpLbl=document.getElementById('jump-label');
 function updateHUD(){
   hGems.textContent=state.gems;hHearts.textContent=state.hearts;hScore.textContent=state.score;
@@ -1026,12 +996,7 @@ function renderMenus(){
   syncToggles();
 }
 
-function setTab(t){
-  ['map','arc','shop'].forEach(k=>{
-    document.getElementById('panel-'+k).classList.toggle('hidden',k!==t);
-    document.getElementById('tab-'+k).classList.toggle('active',k===t);
-  });
-}
+function setTab(t){['map','arc','shop'].forEach(k=>{document.getElementById('panel-'+k).classList.toggle('hidden',k!==t);document.getElementById('tab-'+k).classList.toggle('active',k===t)})}
 document.getElementById('tab-map').onclick=()=>setTab('map');
 document.getElementById('tab-arc').onclick=()=>setTab('arc');
 document.getElementById('tab-shop').onclick=()=>setTab('shop');
@@ -1053,6 +1018,7 @@ document.getElementById('pause-btn').onclick=togglePause;
 document.getElementById('resume-btn').onclick=togglePause;
 document.getElementById('restart-zone-btn').onclick=()=>{if(state.mode==='boss')launchArcadeBoss(state.bossIdx);else if(state.mode==='minigame')launchArcadeMG(state.mgType);else launchZone(state.zoneIdx)};
 document.getElementById('quit-menu-btn').onclick=()=>openMenu();
+document.getElementById('icon-dl-btn').onclick=downloadIcons;
 const tgSFX=()=>{sfx.init();save.sfxOn=!save.sfxOn;persist();syncToggles()},tgBGM=()=>{sfx.init();save.bgmOn=!save.bgmOn;persist();syncToggles()},tgVIB=()=>{save.vibOn=!save.vibOn;persist();syncToggles()};
 document.getElementById('sfx-toggle').onclick=tgSFX;document.getElementById('p-sfx-btn').onclick=tgSFX;
 document.getElementById('bgm-toggle').onclick=tgBGM;document.getElementById('p-bgm-btn').onclick=tgBGM;
@@ -1067,3 +1033,38 @@ requestAnimationFrame(loop);
 </body>
 </html>
 ```
+
+---
+
+### 2. Add `manifest.json` (New file in your GitHub repo)
+```json
+{
+  "name": "Skybound Pip",
+  "short_name": "Skybound Pip",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#070b16",
+  "theme_color": "#070b16",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
+```
+
+---
+
+### 3. Add `sw.js` (New file in your GitHub repo)
+```js
+const CACHE = 'skybound-pip-v2';
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.json'])));
+  self.skipWaiting();
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(self.clients.claim());
+});
+self.addEventListener('fetch', (e) => {
+  e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
+});
